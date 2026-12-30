@@ -23,10 +23,25 @@
     // Refresh ក្រោយចេញ មិនបើក form ទៀតទេ (ត្រូវស្កេន QR ថ្មី)
     thanks();
   } else {
+    // tab ចាស់របស់កាតដដែល ដែលបើកមុនពេលចេញ មិនឲ្យបង្ហាញ form ទៀត
+    var key = 'done:' + location.search;
+    var openedAt = (history.state && history.state.at) || Date.now();
+    history.replaceState({ at: openedAt }, '');
+    var expire = function () {
+      try {
+        if (Number(localStorage.getItem(key)) >= openedAt) { history.replaceState(null, '', '?done'); thanks(); }
+      } catch (e) {}
+    };
+    expire();
+    ['storage', 'pageshow', 'focus'].forEach(function (n) { window.addEventListener(n, expire); });
+    document.addEventListener('visibilitychange', expire);
+
     // បញ្ជូន ?page=visitor&card=V-001 បន្តទៅ Apps Script
-    document.getElementById('app').src = APP + location.search;
+    var frame = document.getElementById('app');
+    if (frame) frame.src = APP + location.search;
     window.addEventListener('message', function (e) {
       if (e.data !== 'visitor-done' || !/\.googleusercontent\.com$/.test(e.origin)) return;
+      try { localStorage.setItem(key, Date.now()); } catch (err) {}
       history.replaceState(null, '', '?done');
       setTimeout(function () { window.close(); thanks(); }, 3000);
     });
