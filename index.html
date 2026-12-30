@@ -13,15 +13,24 @@
 <iframe id="app" title="Visitor" allow="geolocation; camera"></iframe>
 <script>
   var APP = 'https://script.google.com/macros/s/AKfycbyDtTBYMUwXAIav1hajARjQhbuGpycH8OhRkO2ZY6zb9C6DYZYxSv4obpy58XyB19KZ/exec';
-  // បញ្ជូន ?page=visitor&card=V-001 បន្តទៅ Apps Script
-  document.getElementById('app').src = APP + location.search;
-  // ក្រោយចូល/ចេញរួច៖ សាកបិទ tab បើ browser មិនអនុញ្ញាត បង្ហាញអេក្រង់អរគុណ
-  window.addEventListener('message', function (e) {
-    if (e.data !== 'visitor-done' || !/\.googleusercontent\.com$/.test(e.origin)) return;
-    window.close();
+
+  function thanks() {
     document.body.innerHTML = '<div style="font-family:sans-serif;text-align:center;padding:80px 20px;color:#0f172a">' +
-      '<h2>🙏 សូមអរគុណ</h2><p>អ្នកអាចបិទទំព័រនេះបាន</p></div>';
-  });
+      '<h2>🙏 សូមអរគុណ</h2><p>ចេញរួចរាល់ សូមប្រគល់កាតជូនសន្តិសុខ</p><p>អ្នកអាចបិទទំព័រនេះបាន</p></div>';
+  }
+
+  if (location.search === '?done') {
+    // Refresh ក្រោយចេញ មិនបើក form ទៀតទេ (ត្រូវស្កេន QR ថ្មី)
+    thanks();
+  } else {
+    // បញ្ជូន ?page=visitor&card=V-001 បន្តទៅ Apps Script
+    document.getElementById('app').src = APP + location.search;
+    window.addEventListener('message', function (e) {
+      if (e.data !== 'visitor-done' || !/\.googleusercontent\.com$/.test(e.origin)) return;
+      history.replaceState(null, '', '?done');
+      setTimeout(function () { window.close(); thanks(); }, 3000);
+    });
+  }
 </script>
 </body>
 </html>
