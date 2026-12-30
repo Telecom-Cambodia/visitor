@@ -10,8 +10,10 @@
 </style>
 </head>
 <body>
-<iframe id="app" title="Visitor" allow="geolocation; camera"></iframe>
+<iframe id="app" title="Visitor" allow="geolocation; camera; clipboard-write"></iframe>
 <script>
+  // បើកដោយគ្មាន ?... = ប្រព័ន្ធ HRMIS (QR លើផ្ទាំង Login)
+  if (!location.search) document.title = 'HRMIS - ប្រព័ន្ធគ្រប់គ្រងបុគ្គលិក';
   var APP = 'https://script.google.com/macros/s/AKfycbyDtTBYMUwXAIav1hajARjQhbuGpycH8OhRkO2ZY6zb9C6DYZYxSv4obpy58XyB19KZ/exec';
 
   function thanks() {
